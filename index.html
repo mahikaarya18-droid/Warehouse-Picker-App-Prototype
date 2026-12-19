@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pick Handheld Prototype</title>
+<meta name="claude:search" content="A clickable prototype of a warehouse picker's handheld scanner app. Press the scan trigger to walk a multi-order cart pick from badge sign-in to the Pack drop, or pick a scenario to see a short pick, wrong-item and wrong-PO scans, and a quality hold that lands mid-pick. A live system log beside the device shows what the warehouse system and an AI agent do behind each scan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plain and operational, like floor signage
+   IDEA: a rugged handheld scanner held on a dark warehouse floor
+   PICTURE: the device itself, large and working, with a scan trigger
+   COLOUR and TYPE: warm white, near-black ink, soft peach accent, pill buttons; Figtree
+   LAYOUT: scenarios left, device centre, system log right; device first on phones */
+:root{color-scheme:light;--bg:#FAF8F5;--panel:#fff;--line:#E8E4DE;--ink:#21201F;--muted:#6E6A64;--yel:#FFA273;--ok:#2D822B;--bad:#C8372D;--warn:#C27A1A;--ai:#1F7F78}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible{outline:3px solid #BC5A28;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:28px max(4vw,16px) 4px;max-width:1280px;margin:0 auto}
+h1{font:700 clamp(30px,4vw,42px)/1.08 Figtree,sans-serif;margin:0 0 8px;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:72ch}
+header .eyebrow{color:#BC5A28;font-weight:600;font-size:14px;letter-spacing:.02em;margin:0 0 6px}
+.wrap{display:grid;grid-template-columns:minmax(0,270px) minmax(0,392px) minmax(0,1fr);gap:28px;padding:22px max(4vw,16px) 56px;max-width:1280px;margin:0 auto;align-items:start}
+@media(max-width:1060px){.wrap{grid-template-columns:minmax(0,1fr) minmax(0,392px)}.logcol{grid-column:1/-1}}
+@media(max-width:720px){.wrap{grid-template-columns:minmax(0,1fr)}.devcol{order:-1}}
+h2{font:700 20px/1.15 Figtree,sans-serif;margin:0 0 12px}
+.sc{display:grid;gap:8px;margin-bottom:22px}
+.sc button{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:44px}
+.sc button b{display:block;font-weight:600}
+.sc button span{display:block;color:var(--muted);font-size:14px;line-height:1.35}
+.sc button[aria-pressed=true]{border-color:var(--yel);box-shadow:inset 4px 0 0 var(--yel)}
+.try{background:var(--panel);border-radius:12px;padding:14px 16px;border:1px solid var(--line)}
+.try ol{margin:6px 0 0;padding-left:20px;color:var(--ink);font-size:15px}
+.try li{margin:4px 0}
+.try small{color:var(--muted);font-size:13px}
+</style>
+<header>
+<p class="eyebrow">Concept prototype · Warehouse picking</p>
+<h1>Pick handheld prototype</h1>
+<p>Your badge sets your role. Pickers get a multi-order cart from sign-in to the Pack drop; runners move full carts from handoff points to Pack. Press the peach trigger, or Space, for each scan. Choose a scenario to see how the handheld and the warehouse system handle the unhappy paths.</p>
+</header>
+<main class="wrap">
+<section aria-label="Scenarios">
+<h2>Scenarios</h2>
+<div class="sc" id="sc"></div>
+<div class="try" id="try"></div>
+</section>
+<style>
+.devcol{display:flex;flex-direction:column;align-items:center}
+.device{width:100%;max-width:380px;background:linear-gradient(160deg,#343b43,#1c2126 60%);border-radius:38px;padding:16px 14px 20px;box-shadow:0 28px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.1),inset 0 -2px 0 rgba(0,0,0,.4)}
+.lens{width:72px;height:8px;border-radius:6px;background:#0c0f12;margin:0 auto 12px;box-shadow:inset 0 0 0 1px #3a424a}
+.screen{background:#FBFAF8;color:#111;border-radius:14px;height:610px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.trigger{display:block;width:100%;margin-top:16px;height:66px;border:0;border-radius:999px;background:var(--yel);color:#21201F;font:700 22px Figtree,sans-serif;box-shadow:0 6px 0 #C9744A;transition:transform .06s}
+.trigger:active,.trigger.press{transform:translateY(4px);box-shadow:0 2px 0 #C9744A}
+.trigger small{display:block;font:500 13px Figtree,sans-serif;margin-top:-4px;opacity:.75}
+.devnote{color:var(--muted);font-size:14px;margin-top:12px;text-align:center}
+.rst{background:none;border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin-top:10px;min-height:44px;color:var(--muted)}
+</style>
+<section class="devcol" aria-label="Handheld">
+<div class="device">
+<div class="lens"></div>
+<div class="screen" id="screen" aria-live="polite"></div>
+<button class="trigger" id="trigger">Scan<small>trigger</small></button>
+</div>
+<button class="rst" id="reset">Restart this scenario</button>
+</section>
+<style>
+.logcol{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 16px 8px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--muted);font-size:13px;margin:-4px 0 10px}
+.legend i,.lg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.lg{list-style:none;margin:0;padding:0;max-height:640px;overflow:auto}
+.lg li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:14.5px;line-height:1.4;animation:in .3s ease}
+.lg time{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.lg b{font-weight:600}
+.lg .ai{background:rgba(31,127,120,.08);margin:0 -8px;padding:9px 8px;border-radius:8px}
+@keyframes in{from{opacity:0;transform:translateY(-4px)}}
+.ok{background:var(--ok)}.bad{background:var(--bad)}.warn{background:var(--warn)}.sys{background:#7d8791}.aid{background:var(--ai)}
+</style>
+<section class="logcol" aria-label="System log">
+<h2>What the system does</h2>
+<div class="legend"><span><i class="ok"></i>Scan accepted</span><span><i class="bad"></i>Blocked</span><span><i class="warn"></i>Exception</span><span><i class="sys"></i>WMS rule</span><span><i class="aid"></i>AI agent</span></div>
+<ul class="lg" id="log"></ul>
+</section>
+</main>
+<style>
+.sb{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:#21201F;color:#e8ecef;font-size:13.5px;font-weight:600}
+.sb .cut{color:var(--yel)}
+.sb .bk{background:none;border:0;color:#fff;font:600 14px Figtree,sans-serif;padding:4px 10px 4px 0;min-height:32px}
+.sb .cut.hot{color:#ff7b70}
+.body{flex:1;display:flex;flex-direction:column;padding:16px;overflow:auto}
+.big{font:700 25px/1.12 Figtree,sans-serif;margin:0 0 10px;text-wrap:balance}
+.mut{color:#5b6670;font-size:15px}
+.card{background:#fff;border:1px solid #e2e6ea;border-radius:12px;padding:12px 14px;margin:8px 0}
+.card dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:0;font-size:15px}
+.card dt{color:#5b6670}.card dd{margin:0;font-weight:600}
+.cta{margin-top:auto;display:block;width:100%;min-height:52px;border:0;border-radius:999px;background:#21201F;color:#fff;font-weight:700;font-size:18px}
+.badge{width:96px;height:96px;margin:36px auto 18px;border-radius:20px;border:3px dashed #9aa4ad;display:grid;place-items:center;color:#5b6670;font:700 15px Figtree}
+.prog{height:6px;background:#e2e6ea}.prog i{display:block;height:100%;background:var(--yel);transition:width .3s}
+.ph{display:flex;justify-content:space-between;font-size:14px;color:#5b6670;font-weight:600}
+.loc{display:flex;gap:6px;margin:6px 0 10px}
+.loc div{flex:1;background:#21201F;color:#fff;border-radius:10px;text-align:center;padding:4px 0 6px}
+.loc b{display:block;font:700 27px/1.05 Figtree,sans-serif}
+.loc small{font-size:12px;color:#aeb7bf}
+.item{display:flex;gap:12px;align-items:center}
+.item svg{flex:none;width:58px;height:58px;border-radius:10px;background:#eef0f2}
+.item b{display:block;font-size:17px;line-height:1.2}
+.item small{color:#5b6670;font-size:13.5px;white-space:nowrap}
+.qt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.qt div{background:#fff;border:1px solid #e2e6ea;border-radius:12px;padding:6px 12px;display:flex;justify-content:space-between;align-items:center}
+.qt small{color:#5b6670;font-size:14px}
+.qt b{font:700 30px/1 Figtree,sans-serif}
+.tp{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:50%;color:#fff}
+.steps{display:flex;gap:6px;list-style:none;margin:4px 0 8px;padding:0}
+.steps li{flex:1;text-align:center;font-size:13px;font-weight:600;padding:5px 0;border-radius:8px;background:#e9ecef;color:#6b7680}
+.steps li.on{background:var(--yel);color:#211800}
+.steps li.done{background:#d5f3e2;color:#17643c}
+.ins{font:700 19px/1.2 Figtree,sans-serif}
+.hint{margin-top:8px;background:#FFF1E8;border-left:4px solid var(--warn);padding:8px 10px;border-radius:6px;font-size:14px}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid #e2e6ea;background:#fff;font-size:14px;color:#5b6670}
+.aged{margin-top:8px;display:flex;gap:10px;align-items:flex-start;background:#EAF1F7;border-left:4px solid #3d6f99;padding:9px 10px;border-radius:6px;font-size:14px}.aged b{display:block}.aged small{color:#4b4843}.dot{flex:none;width:16px;height:16px;border-radius:50%;margin-top:2px;box-shadow:0 0 0 2px #fff,0 0 0 3px #3d6f99}.camb{margin-top:8px;width:100%;min-height:44px;border-radius:999px;border:2px solid #3d6f99;background:#fff;color:#2c5576;font-weight:700}.vf{background:#111;border-radius:12px;padding:8px;position:relative}.vf svg{display:block;width:100%;height:auto}.note{margin-top:8px;font-size:14px}
+.prob{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid #21201F;background:#fff;color:#21201F;font-weight:700}
+.sheet{position:absolute;inset:auto 0 0 0;background:#fff;border-radius:16px 16px 0 0;padding:14px;box-shadow:0 -10px 30px rgba(0,0,0,.25);display:grid;gap:8px}
+.sheet::before{content:"";position:absolute;inset:-700px 0 100% 0;background:rgba(10,12,14,.45)}
+.sheet button{min-height:52px;border-radius:14px;border:1px solid #d7dce1;background:#f7f8f9;text-align:left;padding:0 14px;font-weight:600;color:#111}
+.sheet button span{display:block;font-weight:400;font-size:13px;color:#5b6670;margin-top:-2px}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;color:#fff;animation:in .15s}
+.ov.g{background:rgba(45,130,43,.96)}.ov.r{background:rgba(204,51,42,.97)}.ov.a{background:rgba(196,120,0,.97)}.ov.b{background:rgba(33,32,31,.97)}
+.ov .sym{font:700 64px/1 Figtree,sans-serif;margin-bottom:8px}
+.ov h3{font:700 24px/1.15 Figtree,sans-serif;margin:0 0 8px}
+.ov p{margin:0;font-size:16px;max-width:30ch}
+.red{background:#cc332a;color:#fff;margin:-16px -16px 12px;padding:14px 16px}
+.red b{font:700 22px/1.15 Figtree,sans-serif;display:block}
+.chk{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}
+.chk li{background:#fff;border:1px solid #e2e6ea;border-radius:10px;padding:10px 12px;font-size:15px}
+.chk li.on{border:2px solid #21201F;font-weight:600}
+.chk li.done{color:#17643c;background:#eefaf3;border-color:#bfe8d1}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.keys button{min-height:56px;border-radius:999px;border:1px solid #d7dce1;background:#fff;font:700 22px Figtree,sans-serif;color:#111}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sum div{background:#fff;border:1px solid #e2e6ea;border-radius:12px;padding:10px 12px}
+.sum b{display:block;font:700 26px/1.05 Figtree,sans-serif}
+.sum small{color:#5b6670}
+.cart{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.cart div{border:2px dashed #b9c1c8;border-radius:12px;padding:10px;text-align:center;font-size:14px;color:#5b6670;min-height:72px}
+.cart div.on{border:2px solid #21201F;color:#111;font-weight:600}
+.cart div.done{border-style:solid;color:#fff}
+.cart b{display:block;font:700 20px/1.05 Figtree,sans-serif}
+.splash{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#21201F;color:#FAF8F5;text-align:center;padding:24px}
+.splash .mark{width:58px;height:58px;border-radius:50%;background:#FFA273;margin-bottom:18px;box-shadow:inset -10px -10px 0 rgba(0,0,0,.12)}
+.splash .wm{font:800 34px/1 Figtree,sans-serif;letter-spacing:-.5px;margin:0}
+.splash .sub{font:600 20px Figtree,sans-serif;color:#FFA273;margin:6px 0 4px}
+.splash .site{font-size:14px;color:#bdb7ae;margin:0 0 40px}
+.splash .go{min-height:52px;padding:0 34px;border:0;border-radius:999px;background:#FAF8F5;color:#21201F;font-weight:700;font-size:18px}
+.splash .tiny{font-size:12px;color:#8c867e;margin-top:22px}
+.tmap{display:block;width:100%;flex-shrink:0}
+.mapsheet{position:absolute;inset:0;background:#FBFAF8;padding:16px;display:flex;flex-direction:column;z-index:5}
+</style>
+<script>
+{
+const PICKS=[
+ {loc:'G2-05-06-B',lv:'Ground floor',name:'Merino crewneck sweater, navy, M',sku:'MCS-NV-M',po:'3921',qty:1,tote:2,ic:'sweater'},
+ {loc:'G2-14-03-B',lv:'Ground floor',name:'Linen sheet set, queen, white',sku:'ELS-WH-Q',po:'3877',qty:1,tote:3,ic:'sheet'},
+ {loc:'G2-15-01-A',lv:'Ground floor',name:'Organic cotton bath towel, sand',sku:'OCT-SD-BT',po:'4102',qty:1,tote:4,ic:'towel',last:true},
+{loc:'G1-07-04-C',lv:'Ground floor',name:'Washable silk pillowcase, ivory',sku:'SPC-IV-STD',po:'4410',qty:2,tote:1,ic:'pillow'},
+ {loc:'G1-07-07-B',lv:'Ground floor',name:'Cashmere beanie, oatmeal',sku:'CBN-OT',po:'4056',qty:1,tote:2,ic:'beanie'}];
+const MPICKS=[
+ {loc:'M1-03-12-A',lv:'Mezzanine 1',name:'Alpaca throw blanket, oat',sku:'ATB-OT',po:'3990',qty:1,tote:1,ic:'towel'},
+ {loc:'M1-06-04-B',lv:'Mezzanine 1',name:'Merino crewneck sweater, navy, M',sku:'MCS-NV-M',po:'3921',qty:1,tote:2,ic:'sweater'},
+ {loc:'M1-14-02-C',lv:'Mezzanine 1',name:'Waffle bath robe, white, M',sku:'WBR-WH-M',po:'4120',qty:1,tote:3,ic:'sheet'},
+ {loc:'M1-17-08-A',lv:'Mezzanine 1',name:'Cashmere scarf, camel',sku:'CSF-CM',po:'4061',qty:1,tote:4,ic:'beanie'}];
+const DOT={'3921':'#3d6f99','4410':'#3d6f99','3990':'#3d6f99','4102':'#3d6f99','4471':'#2D822B','4120':'#2D822B','4056':'#2D822B','4061':'#2D822B'};
+const TOTES=[{id:'T-5531',order:'A-10482',col:'#d6453b'},{id:'T-5532',order:'A-10497',col:'#1f8a7e'},{id:'T-5540',order:'A-10511',col:'#c7741f'},{id:'T-5544',order:'A-10523',col:'#3d6f99'}];
+const SC={
+ happy:{name:'Core pick flow',d:'Every scan goes right, from badge to Pack.',t:['Scan your picker badge. Your role and starting zone come from the badge, then tap Get work.','Set up the cart: one cart scan assigns an order to every tote.','At each stop: scan location, item, then tote.','Follow the map from the empty-cart point E1 through G2, then G1, toward Pack.','At stop 4 the bin should be empty: answer the empty-bin check.','Scan the Pack drop lane to hand off all four totes.']},
+ mezz:{name:'Mezzanine cart: lift handoff',d:'Start and end at the upstairs lift lane. Only the cart rides down.',t:['You work upstairs all shift. Scan your badge and tap Get work: a mezzanine 1 cart. Its empty cart waits in lift lane L2, sent up by a runner.','Scan the cart once; all 4 totes are assigned.','Walk the route on the map: M1-A, then M1-B.','Park the full cart back in lift lane L2, scan it and take the next empty cart there. Every stop was upstairs, so a runner takes it from the lift lane below to Pack.']},
+ runner:{name:'Runner: cart to Pack',d:'A runner badge opens the runner flow.',t:['Scan the runner badge. The handheld switches to runner screens.','Tap Get run: a full cart is waiting at handoff point H-G2.','Scan the handoff point, then the cart. The cart is now in transit with you.','Scan the Pack drop lane to hand off its totes.','Take an empty cart back to lift lane L1 for the mezzanine.']},
+ short:{name:'Short pick',d:'The bin at stop 2 is empty.',t:['Run the flow to stop 2 (G2-14-03-B).','Scan the location, then tap Problem and Short.','Confirm the bin and enter 0 found.','Watch the system add a new stop 30 ft ahead, and the AI agent open a search task.']},
+ wrong:{name:'Wrong item and wrong PO',d:'Scan validation at stops 3 and 4.',t:['At stop 3, a towel from a held PO is blocked at the scan.','At stop 4, the first pillowcase is the wrong colour and is blocked.','The next pillowcase is the right product from a newer PO. It is accepted, the line switches to that PO, and it counts as a FIFO miss.']},
+ aged:{name:'Aged stock: blue dot and camera',d:'Stop 1 holds an aged PO. Nothing is blocked.',t:['Run to stop 1 and scan the location.','The screen leads with Aged stock: take the blue dot.','Tap Find with camera and take a photo of the bin. The handheld rings the blue-dot units.','Pick one of them and scan it.','Restart and scan without the camera: a newer unit is still accepted, with a short note.']},
+ hold:{name:'Quality hold mid-pick',d:'A hold lands after units are in a tote.',t:['Run the flow to stop 5 and scan the location.','A hold on the pillowcase PO interrupts the pick.','Remove both units from tote 1 and bag them.','A replacement stop is added before Pack.']}};
+const $=s=>document.querySelector(s);
+const scr=$('#screen'),logEl=$('#log');
+let S,busy=false,timers=[],booted=false;
+const fmt=m=>{const h=Math.floor(m/60),mm=String(m%60).padStart(2,'0');return (h>12?h-12:h)+':'+mm+(h>=12?' PM':' AM')};
+function addLog(type,txt){const li=document.createElement('li');if(type==='aid')li.className='ai';const t=document.createElement('time');t.textContent=fmt(S.min);const d=document.createElement('div');d.innerHTML=`<i class="${type}" style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px"></i>`+txt;li.append(t,d);logEl.prepend(li)}
+let ac;function tone(ok){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=ok?'sine':'square';o.frequency.value=ok?1320:180;g.gain.value=.05;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+(ok?.08:.28))}catch(e){}}
+function reset(sc){timers.forEach(clearTimeout);timers=[];busy=false;S={sc,role:sc==='runner'?'runner':'picker',who:sc==='runner'?'7702':'4417',screen:booted?'login':'splash',pi:0,step:'loc',unitN:0,picks:(sc==='mezz'?MPICKS:PICKS).map(p=>({...p})),toteN:-1,f:{},min:14*60+2,errors:0,units:0,menu:false,map:false,ov:null,sub:0};logEl.innerHTML='';addLog('sys',`<b>Scenario:</b> ${SC[sc].name}. `+(S.role==='runner'?'Cart C-121 has been waiting at handoff point H-G2 for 4 minutes.':'Batch B-2207 was released: each line already has a bin and a target PO, the oldest PO not on hold in that bin.'));renderSc();render()}
+function renderSc(){$('#sc').innerHTML=Object.entries(SC).map(([k,v])=>`<button data-sc="${k}" aria-pressed="${S&&S.sc===k}"><b>${v.name}</b><span>${v.d}</span></button>`).join('');$('#try').innerHTML=`<b>What to try</b><ol>${SC[S.sc].t.map(x=>`<li>${x}</li>`).join('')}</ol><small>Sample data. Products, POs and orders are made up for this demo.</small>`}
+function flash(kind,sym,title,msg,ms,then){busy=true;S.ov={kind,sym,title,msg};render();timers.push(setTimeout(()=>{S.ov=null;busy=false;if(then)then();render()},ms))}
+const okF=(t,m,then)=>{tone(true);flash('g','✓',t,m,750,then)};
+const badF=(t,m)=>{tone(false);S.errors++;flash('r','✕',t,m,2100)};
+const cur=()=>S.picks[S.pi];
+const BACK={login:'splash',home:'login',rhome:'login',assign:'home',cart:'assign',rassign:'rhome',rgo:'rassign',short1:'pick',short2:'short1',dmg:'pick',tfull:'pick',cam:'pick',binchk:'pick'};
+function backTo(){if(S.screen==='pick')return (S.pi===0&&S.step==='loc'&&S.units===0)?'cart':'overview';if(S.screen==='overview')return 'pick';return BACK[S.screen]}
+function bar(){const left=15*60-S.min,bk=backTo();return `<div class="sb">${bk?'<button class="bk" data-act="back" aria-label="Back">‹ Back</button>':`<span>${fmt(S.min)}</span>`}<span>${S.role==='runner'?'Runner '+S.who:'Picker '+S.who}</span><span class="cut ${left<20?'hot':''}">3 PM cutoff · ${left}m</span></div>`}
+function icon(p){const c={sweater:'#2b3a67',pillow:'#e8dfcb',sheet:'#f4f2ec',towel:'#cdb894',beanie:'#c9b99f'}[p.ic];const shapes={
+ sweater:`<path d="M18 16l8-4h6l8 4 6 10-6 3-3-5v22H21V24l-3 5-6-3z" fill="${c}"/>`,
+ pillow:`<rect x="10" y="18" width="38" height="24" rx="8" fill="${c}" stroke="#b9ad93"/>`,
+ sheet:`<rect x="11" y="30" width="36" height="9" rx="2" fill="${c}" stroke="#bbb"/><rect x="13" y="22" width="32" height="9" rx="2" fill="${c}" stroke="#bbb"/><rect x="15" y="14" width="28" height="9" rx="2" fill="${c}" stroke="#bbb"/>`,
+ towel:`<rect x="14" y="12" width="30" height="34" rx="3" fill="${c}"/><rect x="14" y="38" width="30" height="3" fill="#fff" opacity=".7"/>`,
+ beanie:`<path d="M14 36a15 15 0 0 1 30 0z" fill="${c}"/><rect x="12" y="35" width="34" height="8" rx="3" fill="#b5a487"/><circle cx="29" cy="18" r="4" fill="${c}"/>`};return `<svg viewBox="0 0 58 58" aria-hidden="true">${shapes[p.ic]}</svg>`}
+function locHTML(l){const [z,a,b,s]=l.split('-');return `<div class="loc"><div><small>${z[0]==='M'?'Mezz':'Zone'}</small><b>${z}</b></div><div><small>Aisle</small><b>${a}</b></div><div><small>Bay</small><b>${b}</b></div><div><small>Shelf</small><b>${s}</b></div></div>`}
+function seg(cur){const i0=Math.max(cur,0),lv=S.picks[i0].lv;let a=i0,b=i0;while(a>0&&S.picks[a-1].lv===lv)a--;while(b<S.picks.length-1&&S.picks[b+1].lv===lv)b++;return {lv,a,b,mezz:lv!=='Ground floor'}}
+const RX=(x0,x1)=>Array.from({length:8},(_,i)=>x0+(x1-x0)*(i+.5)/8);
+const CORR=(x0,x1)=>{const r=RX(x0,x1);return r.slice(1).map((x,i)=>(x+r[i])/2)};
+const CL=CORR(12,130),CR=CORR(170,288),TOPY=8,BOTY=103;
+function mapPos(l,mezz){const [z,a,b]=l.split('-');const A=+a,B=+b;
+ if(mezz){const left=A<=10,c=left?CL:CR,k=Math.min(6,Math.floor(((left?A:A-10)-1)/10*7));return [c[k],16+B*6]}
+ if(z==='G2')return [CL[Math.min(6,Math.floor((A-1)/33*7))],18+B*10];return [CR[Math.min(6,Math.floor((A-1)/10*7))],18+B*10]}
+function walk(P,Q,off){off=off||0;if(Math.abs(P[0]-Q[0])<1)return [P,Q];const c1=Math.abs(P[1]-TOPY)+Math.abs(Q[1]-TOPY),c2=Math.abs(P[1]-BOTY)+Math.abs(Q[1]-BOTY),y=c1<c2?TOPY+off:BOTY-off;return [P,[P[0],y],[Q[0],y],Q]}
+function arrows(pts,col,sz,minL){minL=minL||20;let o='';for(let k=1;k<pts.length;k++){const a=pts[k-1],b=pts[k],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);if(L<minL)continue;const n=L>80?2:1;for(let t=1;t<=n;t++){const f=t/(n+1),x=a[0]+dx*f,y=a[1]+dy*f,ang=Math.atan2(dy,dx)*180/Math.PI;o+=`<path d="M${-sz} ${-sz*.8} L${sz} 0 L${-sz} ${sz*.8} Z" fill="${col}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(0)})"/>`}}return o}
+function levelMap(cur,h){const g=seg(cur),m=g.mezz,idx=[];for(let i=g.a;i<=g.b;i++)idx.push(i);
+ const startP=m?[146,96]:[117,112],endP=m?[154,96]:[232,112];
+ const pts=idx.map(i=>mapPos(S.picks[i].loc,m));const lx=pts[pts.length-1][0];const all=[startP,...pts,(!m&&lx>=176&&lx<=282)?[lx,112]:endP];
+ const NL=all.length-1;const legs=all.slice(1).map((q,j)=>{const pr=all[j];const st=cur<0?'todo':(g.a+j<cur?'done':g.a+j===cur?'now':'todo');const w=walk(pr,q,(j===0||j===NL-1)?0:((j-1)%2+1)*3);const col=st==='now'?'#FFA273':st==='done'?'#c9c2b8':'#21201F';const d='M'+w.map(v=>v[0].toFixed(0)+' '+v[1].toFixed(0)).join(' L');return [st,`<path d="${d}" fill="none" stroke="${col}" stroke-width="${st==='now'?4:1.6}" ${st==='todo'?'stroke-dasharray="4 3"':''} stroke-linecap="round" stroke-linejoin="round"/>`+arrows(w,st==='now'?'#E0783F':col,st==='now'?4.2:3,(m&&(j===0||j===NL-1))?5:20)]}).sort((x,y)=>(x[0]==='now')-(y[0]==='now')).map(x=>x[1]).join('');
+ const racks=(x0,x1)=>RX(x0,x1).map(x=>`<line x1="${x.toFixed(0)}" y1="14" x2="${x.toFixed(0)}" y2="97" stroke="#e4ddd3" stroke-width="5"/>`).join('');
+ const dots=pts.map((q,j)=>{const i=g.a+j,st=cur<0?'':i<cur?'done':i===cur?'on':'';return `<circle cx="${q[0].toFixed(0)}" cy="${q[1].toFixed(0)}" r="${st==='on'?9:7}" fill="${st==='on'?'#FFA273':st==='done'?'#b9b2a8':'#21201F'}" stroke="#fff" stroke-width="2"/><text x="${q[0].toFixed(0)}" y="${(q[1]+3.5).toFixed(0)}" text-anchor="middle" font-size="9" font-weight="700" fill="${st==='on'?'#21201F':'#fff'}">${i+1}</text>`}).join('');
+ const lift=(y,lab,hi)=>`<rect x="140" y="${y}" width="20" height="16" rx="3" fill="${hi?'#fff3ec':'#f1ede7'}" stroke="${hi?'#FFA273':'#c9c2b8'}"/><text x="150" y="${y+11}" text-anchor="middle" font-size="8" font-weight="700" fill="#21201F">${lab}</text>`;
+ const base=m?`<text x="10" y="6" font-size="7.5" fill="#6E6A64">M1-A</text><text x="170" y="6" font-size="7.5" fill="#6E6A64">M1-B \u00b7 your level only</text>${racks(12,130)}${racks(170,288)}${lift(18,'L1',0)}${lift(80,'L2',1)}<text x="164" y="86" font-size="7.5" font-weight="700" fill="#E0783F">Start</text><text x="164" y="95" font-size="7.5" font-weight="700" fill="#E0783F">End</text><text x="150" y="122" text-anchor="middle" font-size="8.5" font-weight="700" fill="#21201F">Start and end at lift lane L2: empty carts wait here</text>`
+  :`<text x="10" y="6" font-size="7.5" fill="#6E6A64">G2</text><text x="170" y="6" font-size="7.5" fill="#6E6A64">G1</text>${racks(12,130)}${racks(170,288)}${lift(18,'L1',0)}${lift(80,'L2',0)}<circle cx="22" cy="117" r="7" fill="#fff" stroke="#3d6f99" stroke-width="1.5"/><text x="22" y="120" text-anchor="middle" font-size="7.5" font-weight="700" fill="#3d6f99">H</text><rect x="104" y="109" width="26" height="16" rx="3" fill="#fff3ec" stroke="#FFA273"/><text x="117" y="120" text-anchor="middle" font-size="7.5" font-weight="700" fill="#21201F">E1</text><text x="100" y="120" text-anchor="end" font-size="7.5" font-weight="700" fill="#21201F">Start</text><text x="100" y="128" text-anchor="end" font-size="6.5" fill="#6E6A64">empty carts</text><rect x="170" y="108" width="118" height="18" rx="4" fill="#e9f3e7" stroke="#2D822B"/><text x="252" y="120" text-anchor="middle" font-size="8.5" font-weight="700" fill="#21201F">Pack \u00b7 P\u201107</text>`;
+ return `<svg class="tmap" viewBox="0 0 300 130" style="${h?"height:"+h+"px":""}" role="img" aria-label="Walking route for your stops on ${g.lv}">${base}${legs}${dots}</svg>`}
+function binSVG(found){const U=[[18,22,'#3d6f99'],[98,22,'#3d6f99'],[178,22,'#2D822B'],[58,92,'#E0783F'],[138,92,'#2D822B'],[218,92,'#E0783F']];let k=0;
+ let o='<svg viewBox="0 0 300 180" role="img" aria-label="Camera view of the bin"><rect x="6" y="8" width="288" height="164" rx="6" fill="#2a2724" stroke="#5c564f" stroke-width="3"/>';
+ U.forEach(([x,y,c],i)=>{const back=y<60,hit=found&&c==='#3d6f99';o+=`<g opacity="${back?.8:1}"><rect x="${x}" y="${y}" width="74" height="${back?56:66}" rx="8" fill="#2b3a67" stroke="#1c2647"/><path d="M${x+8} ${y+16} h58" stroke="#3a4b80" stroke-width="2"/><rect x="${x+44}" y="${y+back*0+(back?30:38)}" width="24" height="16" rx="2" fill="#f4f2ec"/><circle cx="${x+51}" cy="${y+(back?38:46)}" r="4.5" fill="${c}"/>${hit?`<rect x="${x-4}" y="${y-4}" width="82" height="${back?64:74}" rx="11" fill="none" stroke="#FFA273" stroke-width="4"/><circle cx="${x+70}" cy="${y-2}" r="10" fill="#FFA273"/><text x="${x+70}" y="${y+2}" text-anchor="middle" font-size="11" font-weight="800" fill="#21201F">${++k}</text>`:''}</g>`});
+ if(!found)o+='<path d="M20 20 h22 M20 20 v22 M280 20 h-22 M280 20 v22 M20 160 h22 M20 160 v-22 M280 160 h-22 M280 160 v-22" stroke="#fff" stroke-width="3" fill="none"/>';
+ return o+'</svg>'}
+function pickHTML(){const p=cur(),t=TOTES[p.tote-1],n=S.picks.length,ks=['loc','unit','tote'],si=ks.indexOf(S.step);
+ const nx=S.picks[S.pi+1];const steps=['Location','Item','Order tote'].map((x,i)=>`<li class="${i===si?'on':i<si?'done':''}">${i<si?'✓ ':''}${x}</li>`).join('');
+ const ins={loc:'Scan the location label',unit:'Scan the item'+(p.qty>1?` (${S.unitN+1} of ${p.qty})`:''),tote:`Put it in order tote ${p.tote}, then scan that tote`}[S.step];
+ let hint=S.sc==='short'&&S.pi===1&&S.step==='unit'&&!S.f.short?'<div class="hint">In this scenario the bin is empty. Tap <b>Problem</b>, then <b>Short</b>.</div>':'';
+ if(S.sc==='wrong'&&S.pi===3&&S.step==='unit'&&!S.f.w2)hint+=`<div class="aged"><span class="dot" style="background:#3d6f99"></span><div><b>Take the blue dot</b><small>This bin holds two weeks of stock. The target is PO 4410.</small></div></div>`;
+ if(S.sc==='aged'&&S.pi===0&&S.step==='unit')hint+=`<div class="aged"><span class="dot" style="background:#3d6f99"></span><div><b>Aged stock: take the blue dot</b><small>PO 3921 has been here 9 weeks. Newer units in this bin carry green and orange dots.</small>${S.f.found?'<small><b>Camera:</b> 2 blue-dot units, back left.</small>':''}</div></div><button class="camb" data-act="cam">${S.f.found?'Look again with camera':'Find with camera'}</button>`;
+ return `${bar()}<div class="prog"><i style="width:${S.pi/n*100}%"></i></div><div class="body"><div class="ph"><span>Stop ${S.pi+1} of ${n} · aisle ${p.loc.split('-')[1]}${nx&&nx.lv===p.lv?' → '+nx.loc.split('-')[1]:nx||S.sc==='mezz'?' → lift lane':' → Pack'}</span><span>${p.lv}</span></div>${locHTML(p.loc)}${S.step==='loc'?levelMap(S.pi,0):''}<div class="item">${icon(p)}<div><b>${p.name}</b><small>${p.sku} · ${S.step==='tote'?'PO':'Target PO'} ${p.po} <i style="display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle;background:${DOT[p.po]||'#E0783F'}"></i></small></div></div><div class="qt"><div><small>Quantity</small><b>${p.qty}</b></div><div><small style="white-space:nowrap">Order tote<br>${t.order}</small><b class="tp" style="background:${t.col}">${p.tote}</b></div></div><ol class="steps">${steps}</ol><div class="ins">${ins}</div>${hint}</div><div class="foot"><span>${nx&&nx.lv===p.lv?'Next: '+nx.loc:nx||S.sc==='mezz'?'Next: lift lane L2':'Next: Pack drop P-07'}</span><span style="display:flex;gap:8px"><button class="prob" data-act="map">Map</button><button class="prob" data-act="menu">Problem</button></span></div>`}
+function screenHTML(){const p=S.picks[S.pi];switch(S.screen){
+ case 'splash':return `<div class="splash"><div class="mark"></div><p class="wm">Pick</p><p class="sub">Warehouse handheld</p><p class="site">Fulfillment center 1</p><button class="go" data-act="begin">Tap to start</button><p class="tiny">Concept prototype · Sample data</p></div>`;
+ case 'login':return `${bar()}<div class="body"><div class="badge">${S.role==='runner'?'Runner<br>badge':'Picker<br>badge'}</div><p class="big" style="text-align:center">Scan your badge to sign in</p><p class="mut" style="text-align:center">Your badge sets your role: picker, runner or lift attendant. The screens change to match.</p></div>`;
+ case 'home':return `${bar()}<div class="body"><p class="mut">Signed in</p><p class="big">Associate 4417</p><div class="card"><dl><dt>Role</dt><dd>Picker</dd><dt>Starting zone</dt><dd>${S.sc==='mezz'?'M1-A, mezzanine 1':'G2, ground floor'}</dd><dt>Certified</dt><dd>Mezzanine 1, ground floor, carts</dd><dt>Today</dt><dd>0 units · shift ends 3:00 PM</dd></dl></div><p class="mut">Your zone or level can change when you tap Get work, if you would otherwise wait for work.</p><button class="cta" data-act="work">Get work</button></div>`;
+ case 'rhome':return `${bar()}<div class="body"><p class="mut">Signed in</p><p class="big">Associate 7702</p><div class="card"><dl><dt>Role</dt><dd>Runner (material handler)</dd><dt>Area</dt><dd>Ground-floor handoff points and lift lanes</dd><dt>Today</dt><dd>0 runs · shift ends 3:00 PM</dd></dl></div><p class="mut">You move full carts to Pack and bring empty carts back, so pickers keep picking.</p><button class="cta" data-act="work">Get run</button></div>`;
+ case 'rassign':return `${bar()}<div class="body"><p class="mut">Your next run</p><p class="big">Cart C-121 to Pack</p><div class="card"><dl><dt>Pick up</dt><dd>Handoff point H-G2, zone G2</dd><dt>Waiting</dt><dd>4 minutes</dd><dt>Totes</dt><dd>4 totes, 3 PM cutoff</dd><dt>Drop</dt><dd>Pack lane P-04</dd></dl></div><p class="mut">Given to you first because this cart has the least time left before its cutoff.</p><button class="cta" data-act="rstart">Start run</button></div>`;
+ case 'rgo':return `${bar()}<div class="body"><p class="mut">Run R-3310 · step 1 of 4</p><p class="big">Go to handoff point H-G2</p><div class="card"><dl><dt>Where</dt><dd>Main aisle, end of zone G2</dd><dt>Cart</dt><dd>C-121, 4 totes</dd></dl></div><p class="ins" style="margin-top:auto">Scan the handoff point label</p></div>`;
+ case 'rcart':return `${bar()}<div class="body"><p class="mut">Run R-3310 · step 2 of 4</p><p class="big">Scan cart C-121</p><p class="mut">The cart moves to you. Every tote keeps its order, so nothing has to be re-scanned.</p><p class="ins" style="margin-top:auto">Scan the cart label</p></div>`;
+ case 'rdrop':return `${bar()}<div class="body"><p class="mut">Run R-3310 · step 3 of 4</p><p class="big">Take the cart to Pack, lane P-04</p><div class="card"><dl><dt>Route</dt><dd>Main aisle to the dock wall, about 420 ft</dd><dt>Totes</dt><dd>4 totes, 7 units</dd></dl></div><p class="ins" style="margin-top:auto">Scan the drop lane label</p></div>`;
+ case 'rempty':return `${bar()}<div class="body"><p class="mut">Run R-3310 · step 4 of 4</p><p class="big">Take empty cart C-090 to lift lane L1</p><p class="mut">Mezzanine 1 is down to 3 empty carts. Scan the empty cart, then the lift lane.</p><p class="ins" style="margin-top:auto">${S.sub?'Scan lift lane L1':'Scan empty cart C-090'}</p></div>`;
+ case 'rdone':return `${bar()}<div class="body"><p class="mut">Run complete</p><p class="big">Cart delivered, empty sent up</p><div class="sum"><div><b>1</b><small>full cart to Pack</small></div><div><b>1</b><small>empty cart to mezzanine</small></div><div><b>4m</b><small>cart waited at H-G2</small></div><div><b>${15*60-S.min}m</b><small>left before cutoff</small></div></div><button class="cta" data-act="again">Get next run</button></div>`;
+ case 'switch':return `${bar()}<div class="body"><p class="mut">Cart sent down</p><p class="big">Cart C-118 is in lift lane L2</p><p class="mut">The mezzanine picker grabs an empty cart and keeps picking upstairs. In this prototype you now continue as the ground-floor picker who collects the cart from the ground-floor lift lane.</p><button class="cta" data-act="ground">Continue as ground-floor picker</button></div>`;
+ case 'landing':return `${bar()}<div class="body"><p class="mut">At ground-floor lift lane L2</p><p class="big">Scan cart C-118</p><div class="card"><dl><dt>From</dt><dd>Mezzanine 1, 1 stop done</dd><dt>Left</dt><dd>4 ground-floor stops, ends at Pack</dd></dl></div><p class="ins" style="margin-top:auto">Scan the cart label</p></div>`;
+ case 'binchk':return `${bar()}<div class="body"><p class="mut">Bin check · ${p.loc}</p><p class="big">Is the bin empty now?</p><p class="mut">The system expects this pick to empty the bin. A quick check catches count errors before the next picker finds them.</p><div class="keys" style="grid-template-columns:1fr 1fr"><button data-act="binyes" style="font-size:20px">Yes</button><button data-act="binno" style="font-size:20px">No</button></div></div>`;
+ case 'assign':return `${bar()}<div class="body"><p class="mut">Your next cart</p><p class="big">Multi-order cart, 4 orders</p><div class="card"><dl><dt>Units</dt><dd>${S.picks.reduce((a,q)=>a+q.qty,0)} units, ${S.picks.length} stops</dd><dt>Cutoff</dt><dd>3:00 PM, most urgent</dd><dt>Your part</dt><dd>${S.sc==='mezz'?'Take an empty cart at lift lane L2 upstairs, pick 4 stops on mezzanine 1, then park it back in L2. A runner takes it from the lift lane below to Pack.':'5 stops: G2, then G1, then drop at Pack P‑07.'}</dd><dt>Expected</dt><dd>${S.sc==='mezz'?'About 9':'About 12'} minutes</dd></dl></div><p class="mut" style="margin:6px 0 2px">Your route</p>${levelMap(-1,0)}<p class="mut" style="font-size:12px;margin:0">${S.sc==='mezz'?'Full carts ride down the lift; empty carts come up':'L1/L2 lifts · H handoff · E1 empty carts · P‑07 Pack'}</p><button class="cta" data-act="start">Set up cart</button></div>`;
+ case 'cart':{const k=S.toteN;return `${bar()}<div class="body"><p class="mut">Cart setup</p><p class="big">${k<0?'Scan the cart':'4 totes assigned'}</p><div class="cart">${TOTES.map((t,i)=>`<div class="${i<k?'done':i===k?'on':''}" style="${i<k?'background:'+t.col+';border-color:'+t.col:''}"><b>${i+1}</b>${i<k?'Order '+t.order:'Empty tote'}</div>`).join('')}</div><p class="mut">${k<0?'Empty totes come loaded on the cart. One cart scan assigns an order to every tote.':'Put each unit in the spot the screen shows. Each put is still confirmed with a tote scan.'}</p>${k<0?'':'<button class="cta" data-act="gopick">Start picking</button>'}</div>`}
+ case 'pick':return pickHTML();
+ case 'cam':return `${bar()}<div class="body"><p class="mut">Find aged stock · ${p.loc}</p><p class="big">${S.sub?'2 blue-dot units found':'Photo of the bin'}</p><div class="vf">${binSVG(S.sub)}</div><p class="note">${S.sub?'Both sit at the back left. Take one now, and move the other to the front.':'Hold the handheld over the open bin. The camera looks only for the aged colour, blue.'}</p><button class="cta" data-act="${S.sub?'camdone':'camshot'}">${S.sub?'Back to pick':'Take photo'}</button></div>`;
+ case 'mdone':return `${bar()}<div class="body"><p class="mut">Cart sent down</p><p class="big">Cart C-118 is in lift lane L2</p><div class="sum"><div><b>4</b><small>totes riding down</small></div><div><b>0</b><small>minutes you waited for the lift</small></div></div><p class="mut" style="margin:4px 0 0">Take an empty cart from this lane. A runner takes C-118 to Pack.</p><div class="card"><dl><dt>Next cart ready</dt><dd>${S.sc==='mezz'?'C-133 · 5 orders · first stop M1-A aisle 04':'C-121 · 5 orders · first stop G2-14'}</dd><dt>Break</dt><dd>Rest break at 2:30 PM, in ${Math.max(870-S.min,0)} min</dd></dl></div><p class="mut" style="font-size:13px">Take a moment if you need it. Tap Start when you're ready.</p><button class="cta" data-act="again">Start cart ${S.sc==='mezz'?'C-133':'C-121'}</button></div>`;
+ case 'overview':return `${bar()}<div class="body"><p class="mut">Cart C-118 · 4 orders</p><p class="big">Trip so far</p><ol class="chk">${S.picks.map((q,i)=>`<li class="${i<S.pi?'done':i===S.pi?'on':''}">${i<S.pi?'✓ ':''}Stop ${i+1} · ${q.loc} · ${q.name.split(',')[0]}</li>`).join('')}</ol>${levelMap(S.pi,0)}<p class="mut" style="font-size:13px">Scans already made stay recorded. Going back never undoes a pick.</p><button class="cta" data-act="resume">Resume at stop ${S.pi+1}</button></div>`;
+ case 'lift':return `${bar()}<div class="body"><p class="mut">Mezzanine stops done</p><p class="big">Park cart C-118 in lift lane L2</p><div class="card"><dl><dt>Lane</dt><dd>L2, 40 ft to your left</dd><dt>Next</dt><dd>All its stops were upstairs, so a runner takes it from the ground-floor L2 lift lane to Pack</dd><dt>Empty carts</dt><dd>Waiting in the same lane</dd></dl></div><p class="mut">You stay upstairs. Only the cart rides the lift.</p><p class="ins" style="margin-top:auto">Scan the lift lane label</p></div>`;
+ case 'short1':return `${bar()}<div class="body"><div class="red"><b>Short pick</b>${p.loc}</div><p class="big">Scan the location to confirm the bin</p><p class="mut">So we know you're at the right bin before we count it as short.</p></div>`;
+ case 'short2':return `${bar()}<div class="body"><div class="red"><b>Short pick</b>${p.loc}</div><p class="big">How many did you find?</p><p class="mut">Expected ${p.qty}. Enter what's actually in the bin.</p><div class="keys">${[0,1,2].map(n=>`<button data-act="cnt" data-n="${n}">${n}</button>`).join('')}</div></div>`;
+ case 'dmg':return `${bar()}<div class="body"><div class="red" style="background:#c47800"><b>Damaged unit</b>${p.name}</div><p class="big">Scan the damaged unit</p><p class="mut">Then put it in the damage bag on your cart. You'll take the next unit from the same bin.</p></div>`;
+ case 'tfull':{const t=TOTES[p.tote-1];return `${bar()}<div class="body"><div class="red" style="background:#c47800"><b>Tote ${p.tote} is full</b>Order ${t.order}</div><p class="big">Scan a new empty tote</p><p class="mut">It's linked to the same order. Pack waits for both totes.</p></div>`}
+ case 'hold':{const s=S.sub,rows=['Take 2 pillowcases out of tote 1','Scan unit 1','Scan unit 2','Put both in the red hold bag, then scan the bag'];return `${bar()}<div class="body"><div class="red"><b>Quality hold</b>PO 4410 · silk pillowcase, ivory</div><p class="mut" style="margin:0">Quality put this PO on hold. You put 2 units from it in tote 1.</p><ol class="chk">${rows.map((r,i)=>`<li class="${i<s?'done':i===s?'on':''}">${i<s?'✓ ':''}${r}</li>`).join('')}</ol>${s===0?'<button class="cta" data-act="holdgo">Done, I have them</button>':'<p class="ins" style="margin-top:auto">'+(s<3?'Scan the unit':'Scan the hold bag')+'</p>'}</div>`}
+ case 'drop':return `${bar()}<div class="prog"><i style="width:100%"></i></div><div class="body"><p class="mut">All stops picked</p><p class="big">Go to Pack, drop lane P-07</p><div class="card"><dl><dt>Totes</dt><dd>4 totes, ${S.units} units</dd><dt>Lane</dt><dd>P-07, dock wall, 60 ft ahead</dd></dl></div><p class="ins" style="margin-top:auto">Scan the lane label to hand off</p></div>`;
+ case 'done':return `${bar()}<div class="body"><p class="mut">Handed off to Pack</p><p class="big">Cart complete</p><div class="sum"><div><b>${S.units}</b><small>units picked</small></div><div><b>4</b><small>totes to Pack</small></div><div><b>${S.errors}</b><small>errors caught at scan</small></div><div><b>${15*60-S.min}m</b><small>left before cutoff</small></div></div><div class="card"><dl><dt>Next cart ready</dt><dd>${S.sc==='mezz'?'C-133 · 5 orders · first stop M1-A aisle 04':'C-121 · 5 orders · first stop G2-14'}</dd><dt>Break</dt><dd>Rest break at 2:30 PM, in ${Math.max(870-S.min,0)} min</dd></dl></div><p class="mut" style="font-size:13px">Take a moment if you need it. Tap Start when you're ready.</p><button class="cta" data-act="again">Start cart ${S.sc==='mezz'?'C-133':'C-121'}</button></div>`}}
+const SCANS={login:1,pick:1,lift:1,landing:1,rgo:1,rcart:1,rdrop:1,rempty:1,short1:1,dmg:1,tfull:1,drop:1};
+function needsScan(){if(S.menu||S.map)return false;if(S.screen==='cart')return S.toteN<0;if(S.screen==='hold')return S.sub>0;return !!SCANS[S.screen]}
+function render(){const tg=$('#trigger'),ns=needsScan();tg.style.visibility=ns?'visible':'hidden';tg.disabled=!ns;let h=screenHTML();if(S.menu)h+=`<div class="sheet"><button data-act="short">Short<span>Bin is empty or has fewer units</span></button><button data-act="dmg">Damaged unit<span>Unit can't be shipped</span></button><button data-act="tfull">Tote is full<span>Add a second tote for this order</span></button><button data-act="big">Too big or heavy<span>Won't fit a tote, or over 50 lb</span></button><button data-act="close">Cancel</button></div>`;if(S.map&&S.screen==='pick')h+=`<div class="mapsheet"><p class="big" style="font-size:20px">Your route</p><p class="mut" style="margin-top:0">Walk the highlighted line to stop ${S.pi+1}. The map shows only your level.</p>${levelMap(S.pi,230)}<button class="cta" data-act="mapclose">Back to pick</button></div>`;if(S.ov)h+=`<div class="ov ${S.ov.kind}"><div class="sym">${S.ov.sym}</div><h3>${S.ov.title}</h3><p>${S.ov.msg}</p></div>`;scr.innerHTML=h;$('#sc').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sc===S.sc))}
+function nextPick(){const p=cur();S.min+=2;S.pi++;S.unitN=0;S.step='loc';
+ if(S.pi>=S.picks.length){if(S.sc==='mezz'){S.screen='lift';addLog('sys','Mezzanine stops done. Lift lane L2 assigned; the cart rides down and the picker stays upstairs.');return}S.screen='drop';addLog('sys',`Route complete. Pack queue at 18 min, under the 30-minute cap. Drop lane P-07 assigned.`);return}
+ if(p.lv!==cur().lv){S.screen='lift';addLog('sys','Mezzanine stops done. Lift lane L2 assigned. The cart rides down; the picker stays upstairs.')}}
+function holdStart(){if(S.screen!=='pick')return;S.f.hold=1;S.screen='hold';S.sub=0;tone(false);
+ addLog('warn','<b>Quality hold received</b> on PO 4410 (silk pillowcase, ivory), reason: fabric defect.');
+ addLog('sys','Open lines that targeted PO 4410 were allocated again to the next-oldest eligible PO, 4471. Open tasks updated.');
+ addLog('sys','Scan history shows 14 units from PO 4410 on 6 carts. Each cart gets an interrupt, including this one (tote T-5531).');
+ addLog('sys','Pack will block 3 units from PO 4410 already in its queue.');render()}
+function scan(){if(busy||S.menu||S.map)return;if(S.screen!=='splash'&&!needsScan())return;if(S.screen==='splash')return act('begin');const tr=$('#trigger');tr.classList.add('press');setTimeout(()=>tr.classList.remove('press'),90);const p=cur();
+ switch(S.screen){
+ case 'login':if(S.role==='runner'){addLog('ok','Badge 7702 signed in. Role from the labor system: runner (material handler). Runner screens loaded.');okF('Signed in','Runner 7702',()=>{S.screen='rhome'});return}
+  addLog('ok','Badge 4417 signed in. Role from the labor system: picker. Starting zone M1-A, certified for mezzanine 1 and ground floor.');okF('Signed in','Picker 4417',()=>{S.screen='home'});return;
+ case 'home':case 'rhome':return act('work');case 'assign':return act('start');case 'rassign':return act('rstart');case 'switch':return act('ground');case 'done':case 'rdone':return act('again');
+ case 'lift':addLog('ok','Lift lane L2 scanned. Cart C-118 handed to the lift with all 4 tote bindings kept. Next mezzanine cart C-133 offered on screen; the picker taps Start when ready. No scan for 5 minutes outside a break flags on the supervisor dashboard.');S.min+=1;okF('Cart in lift lane','Take an empty cart from the lane',()=>{S.screen='mdone'});return;
+ case 'landing':S.who='5120';S.min+=2;addLog('ok','Picker 5120 scanned cart C-118 in ground-floor lift lane L2 after a 2-minute wait. Picking continues on the ground floor.');okF('Cart C-118','4 ground-floor stops left',()=>{S.screen='pick'});return;
+ case 'rgo':addLog('ok','Handoff point H-G2 confirmed.');okF('H-G2','Now scan the cart',()=>{S.screen='rcart'});return;
+ case 'rcart':addLog('ok','Cart C-121 assigned to runner 7702 and marked in transit. Tote bindings kept. Its picker is already on the next cart.');okF('Cart C-121','In transit with you',()=>{S.screen='rdrop';S.min+=3});return;
+ case 'rdrop':addLog('ok','Drop lane P-04 scanned. 4 totes moved to the Pack queue in one scan. Cart wait at H-G2 logged: 4 minutes.');okF('Handed off','4 totes in the Pack queue',()=>{S.screen='rempty';S.sub=0});return;
+ case 'rempty':if(!S.sub){addLog('ok','Empty cart C-090 scanned.');okF('Cart C-090','Now scan lift lane L1',()=>{S.sub=1})}else{addLog('sys','Empty cart C-090 queued in lift lane L1 for the ride up. Mezzanine 1 empty carts: 4.');S.min+=2;okF('Lane L1','Empty cart sent up',()=>{S.screen='rdone'})}return;
+ case 'cart':if(S.toteN<0){addLog('ok','Cart C-118 scanned. Its 4 totes were paired with spots 1 to 4 when the cart was reloaded. Orders A-10482, A-10497, A-10511 and A-10523 assigned to spots 1 to 4. Bound to batch B-2207.');okF('Cart C-118','4 totes assigned to orders',()=>{S.toteN=4})}else return act('gopick');return;
+ case 'pick':
+  if(S.step==='loc'){addLog('ok',`Location ${p.loc} confirmed.`);okF(p.loc,'Location confirmed',()=>{S.step='unit';if(S.sc==='hold'&&S.pi===4&&!S.f.hold)timers.push(setTimeout(holdStart,900))});return}
+  if(S.step==='unit'){
+   if(S.sc==='short'&&S.pi===1&&!S.f.short){badF('Nothing scanned','The bin is empty in this scenario. Tap Problem, then Short.');S.errors--;return}
+   if(S.sc==='wrong'&&S.pi===3&&!S.f.w1){S.f.w1=1;addLog('bad','<b>Blocked:</b> scanned SPC-BL-STD (blush). Allocation needs SPC-IV-STD (ivory).');badF('Wrong item','This is the blush pillowcase. Pick the ivory one.');return}
+   if(S.sc==='wrong'&&S.pi===3&&!S.f.w2){S.f.w2=1;tone(true);addLog('warn','<b>Different PO:</b> right product from PO 4471 (green dot) instead of the target PO 4410 (blue dot). PO 4471 is not on hold, so the scan is accepted, the line switches to 4471, and the pick counts as a FIFO miss.');p.po='4471';flash('a','↔','Accepted: newer PO','The line now uses PO 4471. Next time take the blue dot.',1600,()=>{S.step='tote'});return}
+   if(S.sc==='aged'&&S.pi===0&&!S.f.found&&!S.f.soft){S.f.soft=1;tone(true);addLog('warn','<b>Soft note:</b> scanned PO 4120 (green dot, 2 weeks old) while aged PO 3921 is still in the bin. Accepted; counted as a FIFO miss for coaching.');p.po='4120';flash('a','!','Accepted: newer unit','Green dot, PO 4120. Next time take the blue dot.',1600,()=>{S.step='tote'});return}
+   if(S.sc==='aged'&&S.pi===0&&S.f.found){addLog('ok','Unit from aged PO 3921 (blue dot) picked. FIFO met.')}
+   if(S.sc==='wrong'&&S.pi===2&&!S.f.w3){S.f.w3=1;addLog('bad','<b>Blocked:</b> this towel is from PO 3990, which is on quality hold.');badF('PO on hold','This towel is from a held PO. Put it back and scan another unit.');return}
+   addLog('ok',`Unit ${p.sku}, PO ${p.po} matches the target PO. PO not on hold.`);okF('Item matches',p.name,()=>{S.step='tote'});return}
+  if(S.step==='tote'){const t=TOTES[p.tote-1];addLog('ok',`Put confirmed: ${p.sku} into ${t.id} for order ${t.order}.`);okF(`Tote ${p.tote}`,'Put confirmed',()=>{S.units++;S.unitN++;if(S.unitN<p.qty)S.step='unit';else if(p.last&&!S.f.bc){S.f.bc=1;S.screen='binchk'}else nextPick()});return}
+  return;
+ case 'short1':addLog('ok',`Bin ${p.loc} confirmed for the short pick.`);okF('Bin confirmed','',()=>{S.screen='short2'});return;
+ case 'dmg':addLog('warn',`Damaged unit of ${p.sku} moved to DMG-01. Stock decremented, next unit comes from the same bin.`);okF('Bagged','Pick the next unit from this bin',()=>{S.screen='pick'});return;
+ case 'tfull':{const t=TOTES[p.tote-1];addLog('warn',`Tote T-5560 linked to order ${t.order} as tote 2 of 2. Pack will wait for both.`);okF('Tote linked',`Order ${t.order}, tote 2 of 2`,()=>{S.screen='pick'});return}
+ case 'hold':if(S.sub===0){S.sub=1;render();return}if(S.sub<3){addLog('ok',`Unit ${S.sub} of PO 4410 scanned out of tote T-5531.`);okF('Removed',`Unit ${S.sub} of 2`,()=>{S.sub++})}else{S.units-=2;S.picks.push({loc:'G1-07-06-B',lv:'Ground floor',name:'Washable silk pillowcase, ivory',sku:'SPC-IV-STD',po:'4471',qty:2,tote:1,ic:'pillow'});addLog('sys','Hold bag HB-0912 sealed and sent to quality. Replacement stop added: G1-07-06-B, PO 4471, 2 units for tote 1, on the way to Pack.');okF('Bag sealed','Replacement stop added to your route',()=>{S.screen='pick'})}return;
+ case 'drop':addLog('ok','Drop lane P-07 scanned. 4 totes moved to the Pack queue in one scan.');addLog('sys','Next cart C-121 offered on screen automatically; the picker taps Start when ready. Breaks come from the shift plan. If a signed-in picker has no scan for 5 minutes outside a break, the supervisor dashboard flags it next to the work waiting in the zone.');S.min+=1;okF('Handed off','4 totes in the Pack queue',()=>{S.screen='done'});return}}
+function act(a,el){if(busy)return;const p=cur();
+ if(a==='work'){if(S.role==='runner'){S.screen='rassign';addLog('sys','Run R-3310 assigned: cart C-121 at H-G2 holds the most urgent totes waiting for a runner.')}else{S.screen='assign';addLog('sys',(S.sc==='mezz'?'Picker 4417 is assigned to mezzanine 1 for this shift block. Zone check: M1-A has work ready now, so the picker stays in M1-A.':'Zone check: G2 has work ready now, so picker 4417 stays in G2 on the ground floor.')+' Release engine assigned batch B-2207, the lowest-slack work in the pool: 22 minutes of slack before its 3 PM cutoff.')}}
+ else if(a==='resume'){S.screen='pick'}
+ else if(a==='gopick'){S.screen='pick';addLog('sys','Route built from fixed pick-path numbers: mezzanine 1 first, then the far ground zone, ending near Pack.')}
+ else if(a==='begin'){booted=true;S.screen='login'}
+ else if(a==='back'){const to=backTo();if(to){if(S.screen==='cart'){S.toteN=-1;addLog('sys','Cart setup cancelled. Tote bindings released; batch B-2207 back in your queue.')}if(to==='splash')booted=false;if(S.screen==='short1')S.f.short=0;if(S.screen==='binchk'){S.f.bc=0;S.step='tote';S.units--;S.unitN--;addLog('sys','Back from the bin check: the last put is undone. Scan the tote again to confirm it.')}if(to==='login'&&(S.screen==='home'||S.screen==='rhome'))addLog('sys','Signed out.');S.screen=to}}
+ else if(a==='map'){S.map=true}
+ else if(a==='cam'){S.screen='cam';S.sub=0;addLog('sys','Camera finder opened for aged PO 3921 in '+p.loc+'. Optional: the picker can skip it.')}
+ else if(a==='camshot'){addLog('aid','<b>Camera:</b> photo of '+p.loc+' read. 2 units with the blue dot (PO 3921) found at the back left; 4 newer units (green, orange) in front.');flash('a','◎','Reading the photo','Looking for blue dots',900,()=>{S.sub=1;S.f.found=1})}
+ else if(a==='camdone'){S.screen='pick';S.sub=0}
+ else if(a==='mapclose'){S.map=false}
+ else if(a==='start')S.screen='cart';
+ else if(a==='rstart')S.screen='rgo';
+ else if(a==='ground'){S.screen='landing'}
+ else if(a==='binyes'){addLog('ok',`Bin ${p.loc} confirmed empty, matching the system count. Bin flagged empty and refill task RP-4471 sent to replenishment.`);busy=false;flash('g','✓','Bin flagged empty','Matches the count. A refill task is sent to replenishment.',1600,()=>{S.screen='pick';nextPick()})}
+ else if(a==='binno'){addLog('warn',`Bin ${p.loc} is not empty but the system expected 0. Bin flagged for a recount: task CC-88240 created; the bin stays pickable.`);tone(false);busy=false;flash('a','!','Recount flagged','The system expected 0. A count task is created; keep picking.',1800,()=>{S.screen='pick';nextPick()})}
+ else if(a==='big'){S.menu=false;addLog('warn',`<b>Too big or heavy</b> reported for ${p.sku}. SKU marked oversized until measured. The line moves to the separate hand-pick flow for oversized items. Pack waits for it or ships it as a second parcel.`);tone(true);flash('b','↗','Moved to oversized flow','Leave it in the bin. The oversized team picks it by hand.',2000,()=>nextPick());return}
+ else if(a==='again')return reset(S.sc);
+ else if(a==='menu'){if(S.screen==='pick')S.menu=true}
+ else if(a==='close')S.menu=false;
+ else if(a==='short'){S.menu=false;S.f.short=1;S.screen='short1';addLog('warn',`<b>Short reported</b> at ${p.loc}.`)}
+ else if(a==='dmg'){S.menu=false;S.screen='dmg'}
+ else if(a==='tfull'){S.menu=false;S.screen='tfull'}
+ else if(a==='holdgo'){S.sub=1}
+ else if(a==='cnt'){const n=+el.dataset.n;addLog('warn',`Found ${n} of ${p.qty} at ${p.loc}. Cycle count CC-88213 created for the bin.`);
+  addLog('sys','Allocated again from the bin with the next-oldest eligible PO: G2-14-05-A, target PO 3877, 30 ft ahead on this route. Added as your next stop.');
+  p.loc='G2-14-05-A';p.po='3877';S.step='loc';S.screen='pick';S.min+=1;tone(true);
+  flash('b','+','Count task created','The same item is 30 ft ahead in G2-14-05-A. It\'s now your next stop.',2000);
+  timers.push(setTimeout(()=>{addLog('aid','<b>Exception Triage agent:</b> 2 hours ago, a stow of ELS-WH-Q went into G2-14-03-C with a count that didn\'t match. Likely misplaced. Search task ST-4471 created for G2-14-03-C. No inventory changed, so no approval needed.')},2600));return}
+ render()}
+$('#trigger').addEventListener('click',scan);
+$('#reset').addEventListener('click',()=>reset(S.sc));
+$('#sc').addEventListener('click',e=>{const b=e.target.closest('[data-sc]');if(b)reset(b.dataset.sc)});
+scr.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)act(b.dataset.act,b)});
+document.addEventListener('keydown',e=>{if((e.code==='Space'&&e.target===document.body)||e.key==='s'){e.preventDefault();scan()}});
+reset('happy');
+}
+</script>
+</body>
+</html>
