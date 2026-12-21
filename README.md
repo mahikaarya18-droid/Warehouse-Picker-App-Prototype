@@ -6,6 +6,8 @@ All products, orders, POs and locations are sample data made up for this demo.
 
 ## Animated product walkthrough
 
+**[Download the full 7:59 animated walkthrough (MP4)](https://github.com/mahikaarya18-droid/Warehouse-Picker-App-Prototype/releases/download/walkthrough-v1/Warehouse-Pick-Workflow.mp4)** · [Release details](https://github.com/mahikaarya18-droid/Warehouse-Picker-App-Prototype/releases/tag/walkthrough-v1)
+
 A companion 7-minute, 59-second 3D animated walkthrough illustrates the end-to-end fulfillment design, from order intake to the Pack handoff. It connects the handheld picker experience to the backend decision logic: inventory allocation, order release, SLA slack-based prioritization, batching, cart assignment and routing. It also demonstrates FIFO and quality-hold validation, runner and lift handoffs, AI-assisted aged-stock discovery, launch-to-peak scaling, and potential goods-to-person automation.
 
 ## Try it
