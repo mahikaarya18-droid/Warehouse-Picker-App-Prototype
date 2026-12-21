@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="An interactive warehouse picker prototype and narrated 3D fulfillment walkthrough by Mahika Arya.">
+<title>Warehouse Picking · Mahika Arya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#272420;--muted:#665e55;--paper:#faf8f3;--edge:#e7dfd3;--white:#fff;--accent:#9f491e;--dark:#252721;--light:#f6eee2;--radius:20px}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:95px}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif}a{color:inherit}a:focus-visible,button:focus-visible,video:focus-visible,iframe:focus-visible{outline:3px solid #bd722f;outline-offset:4px}nav{position:sticky;top:0;z-index:10;background:rgba(250,248,243,.96);border-bottom:1px solid var(--edge);backdrop-filter:blur(12px)}.nav-inner{max-width:1400px;margin:auto;min-height:68px;padding:12px clamp(18px,4vw,56px);display:flex;align-items:center;justify-content:space-between;gap:18px}.name{font-weight:800;text-decoration:none;white-space:nowrap}.name span{font-weight:500;color:var(--muted)}.navlinks{display:flex;align-items:center;gap:clamp(15px,3vw,34px);flex-wrap:wrap}.navlinks a{font-size:14px;font-weight:700;text-decoration:none}.navlinks a:hover{color:var(--accent)}.shell{max-width:1400px;margin:auto;padding:0 clamp(18px,4vw,56px)}.hero{padding:clamp(36px,6vw,84px) 0 34px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);align-items:end;gap:32px}.hero h1{font:800 clamp(42px,6vw,82px)/.98 Figtree,system-ui,sans-serif;letter-spacing:-.055em;margin:0;max-width:800px}.hero h1 span{color:var(--accent)}.hero p{max-width:560px;font-size:clamp(16px,1.6vw,20px);margin:0;color:var(--muted)}.hero p strong{color:var(--ink)}.actions{display:flex;gap:12px;flex-wrap:wrap;margin:23px 0 0}.button{display:inline-flex;gap:9px;align-items:center;justify-content:center;border-radius:10px;padding:13px 17px;font-size:14px;font-weight:800;text-decoration:none;min-height:48px;transition:background .2s}.primary{background:var(--dark);color:white}.primary:hover{background:#42443b}.secondary{border:1px solid #c9bca7;background:transparent;color:var(--ink)}.secondary:hover{background:#f1e6d8}.video-section{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(260px,.75fr);background:var(--dark);border-radius:var(--radius);color:var(--white);overflow:hidden;gap:0}.video-box{padding:clamp(16px,2.5vw,28px);align-self:center;min-width:0}.video-box video{display:block;width:100%;aspect-ratio:16/9;border-radius:12px;background:#121310;object-fit:contain}.video-aside{padding:clamp(20px,3vw,42px) clamp(20px,3vw,36px) clamp(24px,3vw,40px) 0;align-self:center}.section-label{font-size:13px;font-weight:800;letter-spacing:.055em;text-transform:uppercase;color:#dfae87;margin:0 0 8px}.video-aside h2,.prototype-head h2{font-size:clamp(26px,3vw,37px);line-height:1.13;letter-spacing:-.025em;margin:0 0 14px}.video-aside p{color:#dfdcd3;margin:0 0 20px}.topics{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 24px;padding:0;list-style:none}.topics li{font-size:13px;font-weight:650;padding:7px 11px;border:1px solid #616354;color:#f8f4ec;border-radius:24px}.video-aside .download{font-size:14px;font-weight:700;color:#ffe5c8;text-underline-offset:4px}.video-fallback{color:#e6c9ae;margin:9px 0 0;font-size:14px}.prototype{padding:clamp(40px,6vw,84px) 0 36px}.prototype-head{display:flex;align-items:end;justify-content:space-between;gap:30px;margin:0 0 20px}.prototype-head .section-label{color:var(--accent)}.prototype-head h2{margin:0 0 8px}.prototype-head p{max-width:750px;margin:0;color:var(--muted)}.frame-wrapper{background:white;border:1px solid var(--edge);border-radius:var(--radius);overflow:hidden}.frame-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 20px;background:#f2ede5;border-bottom:1px solid var(--edge);font-size:13px;font-weight:700;color:var(--muted)}.frame-toolbar a{text-decoration:none;color:var(--accent)}iframe{display:block;width:100%;border:0;min-height:840px;background:#faf8f5}.foot{border-top:1px solid var(--edge);padding:26px 0 36px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:14px}.foot a{color:var(--ink);font-weight:700;text-underline-offset:3px}
+@media(max-width:850px){.hero,.video-section{grid-template-columns:1fr}.hero{gap:18px}.video-aside{padding:0 24px 28px}.prototype-head{align-items:start;flex-direction:column;gap:14px}.nav-inner{flex-wrap:wrap}.name span{display:none}.navlinks{gap:14px}.navlinks a{font-size:13px}.frame-toolbar{padding:10px 12px}.frame-toolbar span{display:none}}
+@media(max-width:420px){.nav-inner{gap:8px;min-height:60px}.hero h1{font-size:41px}.video-aside{padding:0 20px 24px}.button{padding:12px 14px}.navlinks{gap:13px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<nav aria-label="Project navigation"><div class="nav-inner"><a class="name" href="#top">Mahika Arya <span> / Product portfolio</span></a><div class="navlinks"><a href="#walkthrough">Video</a><a href="#prototype">Prototype</a><a href="https://github.com/mahikaarya18-droid/Warehouse-Picker-App-Prototype" target="_blank" rel="noopener">GitHub ↗</a></div></div></nav>
+<main class="shell" id="top">
+<section class="hero" aria-labelledby="hero-title">
+<h1 id="hero-title">Warehouse picking,<br><span>from order to pack.</span></h1>
+<div><p>A product concept exploring how <strong>backend fulfillment decisions and an intuitive handheld workflow</strong> can work together to improve warehouse picking.</p><div class="actions"><a class="button primary" href="#prototype">Try the live prototype →</a><a class="button secondary" href="#walkthrough">Watch the film</a></div></div>
+</section>
+<section id="walkthrough" class="video-section" aria-labelledby="film-title">
+<div class="video-box">
+<video id="film" controls playsinline preload="metadata" aria-label="Warehouse picking 3D animated walkthrough">
+<source src="https://github.com/mahikaarya18-droid/Warehouse-Picker-App-Prototype/releases/download/walkthrough-v1/Warehouse-Pick-Workflow.mp4" type="video/mp4">
+Your browser does not support embedded video. <a href="https://github.com/mahikaarya18-droid/Warehouse-Picker-App-Prototype/releases/download/walkthrough-v1/Warehouse-Pick-Workflow.mp4">Download the original MP4</a>.
+</video>
+<p class="video-fallback" id="video-error" hidden>Video playback isn't available in this browser. You can still download the original below.</p>
+</div>
+<div class="video-aside"><p class="section-label">3D animated walkthrough · 7:59</p><h2 id="film-title">The full fulfillment story</h2><p>Follow a customer order through inventory, backend decision logic, the picker’s handheld workflow, and operational handoffs.</p><ul class="topics"><li>Allocation &amp; release</li><li>SLA prioritization</li><li>Batching &amp; routing</li><li>Scan validation</li><li>AI exceptions</li><li>Automation</li></ul><a class="download" href="https://github.com/mahikaarya18-droid/Warehouse-Picker-App-Prototype/releases/download/walkthrough-v1/Warehouse-Pick-Workflow.mp4">Download full-resolution MP4 ↓</a></div>
+</section>
+<section class="prototype" id="prototype" aria-labelledby="prototype-title">
+<div class="prototype-head"><div><p class="section-label">Interactive experience</p><h2 id="prototype-title">Try the picker workflow</h2><p>Choose a scenario, tap Scan, and follow the live system log to see the handheld interface, warehouse-system decisions, and AI-assisted exception handling.</p></div><a class="button primary" href="../index.html" target="_blank" rel="noopener">Open full-screen prototype ↗</a></div>
+<div class="frame-wrapper"><div class="frame-toolbar"><span>Handheld picker simulator · sample data</span><a href="../index.html" target="_blank" rel="noopener">Open in new tab ↗</a></div><iframe id="picker" title="Interactive warehouse picker handheld prototype" src="../index.html" loading="lazy"></iframe></div>
+</section>
+<footer class="foot"><span>Created by Mahika Arya · Independent product concept. All scenario data is illustrative.</span><a href="https://github.com/mahikaarya18-droid/Warehouse-Picker-App-Prototype" target="_blank" rel="noopener">Source and project details ↗</a></footer>
+</main>
+<script>
+const frame=document.getElementById('picker');
+let resizeObserver;
+frame.addEventListener('load',()=>{
+  try{
+    const doc=frame.contentDocument;
+    function fit(){frame.style.height=Math.max(840,doc.body.offsetHeight+40)+'px'}
+    fit();
+    if(resizeObserver)resizeObserver.disconnect();
+    resizeObserver=new ResizeObserver(fit);resizeObserver.observe(doc.body);
+  }catch(e){}
+});
+const film=document.getElementById('film'),fallback=document.getElementById('video-error');
+film.addEventListener('error',()=>{fallback.hidden=false});
+film.querySelector('source').addEventListener('error',()=>{fallback.hidden=false});
+</script>
+</body>
+</html>
