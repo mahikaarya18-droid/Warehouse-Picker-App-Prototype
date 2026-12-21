@@ -1,5 +1,7 @@
 # Warehouse Picker App Prototype
 
+**[Open the live portfolio — interactive prototype and 3D animated video](https://mahikaarya18-droid.github.io/Warehouse-Picker-App-Prototype/portfolio/)**
+
 A clickable prototype of a handheld scanner app for warehouse pickers. Press the scan trigger to walk a multi-order cart pick from badge sign-in to the Pack drop. Beside the device, a live system log shows what the warehouse system and an AI agent do behind each scan.
 
 All products, orders, POs and locations are sample data made up for this demo.
@@ -12,7 +14,7 @@ A companion 7-minute, 59-second 3D animated walkthrough illustrates the end-to-e
 
 ## Try it
 
-Open `index.html` in any modern browser. Click the **Scan** trigger, or press Space, for each scan.
+[Launch the interactive prototype](https://mahikaarya18-droid.github.io/Warehouse-Picker-App-Prototype/) in any modern browser, or open `index.html` locally. Click the **Scan** trigger, or press Space, for each scan.
 
 ## Scenarios
 
@@ -37,4 +39,4 @@ Open `index.html` in any modern browser. Click the **Scan** trigger, or press Sp
 
 ## Built with
 
-A single self-contained HTML file with plain JavaScript and CSS, and no build step. It uses the Figtree font from Google Fonts.
+The prototype is a self-contained HTML file with plain JavaScript and CSS, and no build step. The companion portfolio page embeds the prototype and the full-resolution release video. Both use the Figtree font from Google Fonts.
